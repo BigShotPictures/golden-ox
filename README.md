@@ -178,26 +178,6 @@ Conformance rule names use kebab-case. The other plugin rules check tests, type 
 
 </details>
 
-<details>
-<summary><strong>Not ported</strong></summary>
-
-The preset does not implement the Conformance rules below.
-
-| Conformance rule | Reason |
-| :-- | :-- |
-| PACKAGE_JSON_\*, REQUIRE_CARET_DEPENDENCIES, REQUIRE_ONE_VERSION_POLICY, NO_POSTINSTALL_SCRIPT, WORKSPACE_\* | These rules read `package.json`. |
-| NEXTJS_MISSING_NEXT13_TYPESCRIPT_PLUGIN, TYPESCRIPT_CONFIGURATION | These rules read `tsconfig.json`. |
-| NEXTJS_NO_TURBO_CACHE | This rule reads `turbo.json`. |
-| NO_EXTERNAL_CSS_AT_IMPORTS | This rule reads CSS. |
-| PACKAGE_MANAGEMENT_REQUIRED_README, REQUIRE_NODE_VERSION_FILE | These rules look for files. |
-| PACKAGE_MANAGEMENT_NO_UNRESOLVED_IMPORTS | Oxlint has no `import/no-unresolved`. TypeScript finds these errors. |
-| NEXTJS_MISSING_OPTIMIZE_PACKAGE_IMPORTS | This rule compares `package.json` with `next.config`. |
-| ESLINT_\* | These rules check the ESLint setup. |
-| NEXTJS_MISSING_MODULARIZE_IMPORTS, REACT_NO_STATIC_IMPORTS_IN_EVENT_HANDLERS | Vercel deprecated these rules. |
-| NO_INSTANCEOF_ERROR | It conflicts with `golden-ox/no-instanceof`, which permits `instanceof Error`. |
-
-</details>
-
 ## <img src="./assets/readme/section-develop.svg" width="100%" alt="Develop">
 
 ```sh
