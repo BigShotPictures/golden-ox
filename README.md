@@ -6,9 +6,9 @@
   <img src="./assets/readme/badges.svg" alt="oxlint 1.95+, tsrs 7.1 beta, license ISC">
 </p>
 
-golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.js and Turborepo. One `extends` line gives you built-in Oxlint rules plus the included `golden-ox` plugin. The plugin ports most of the Vercel Conformance rules and adds our own rules for tests, types and repository layout.
+golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.js and Turborepo. One `extends` line gives you an opinionated rule set. It ports most of the Vercel Conformance rules and adds rules for tests, types and repository layout. See [Inspiration](#inspiration) for the projects we learned from.
 
-- **About 300 rules.** 72 come from the `golden-ox` plugin. `src/config.test.ts.snapshot` lists all of them.
+- **About 300 rules.** 72 are written in the `golden-ox` plugin. The rest are built-in Oxlint rules that we select and configure. `src/config.test.ts.snapshot` lists all of them.
 - **Two packages only.** The preset needs Oxlint and `tsrs`. No ESLint, no other lint plugins.
 - **Each rule has proof.** Each active rule has a bad fixture that must trigger it, and a clean Next.js app must pass.
 
@@ -216,7 +216,7 @@ The tests in `src/rules/` and `src/plugin.test.ts` check the plugin rules. `src/
 node --test --test-update-snapshots src/config.test.ts
 ```
 
-## <img src="./assets/readme/section-credits.svg" width="100%" alt="Inspiration">
+## <img src="./assets/readme/section-credits.svg" width="100%" alt="Inspiration" id="inspiration">
 
 We started from the work of these projects. Some rules are ports of their rules. Some rules follow their documentation.
 
