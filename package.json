@@ -1,0 +1,54 @@
+{
+  "name": "golden-ox",
+  "version": "0.0.0",
+  "description": "Oxlint port of the Vercel Conformance rules for React, Next.js and Turborepo repositories.",
+  "license": "ISC",
+  "type": "module",
+  "exports": {
+    ".": "./dist/config.js",
+    "./plugin": "./dist/plugin.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.test-utils.*",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "peerDependencies": {
+    "oxlint": ">=1.95.0",
+    "tsrs": ">=7.1.0-beta.tsrs2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.23.0",
+  "devDependencies": {
+    "@oxlint/plugins": "^1.95.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "next": "^16.4.6",
+    "oxlint": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsrs": "7.1.0-beta.tsrs5",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@babel/parser": "8.0.4",
+    "@babel/types": "8.0.4",
+    "jsonc-parser": "3.3.1",
+    "oxc-resolver": "11.24.2",
+    "zod": "4.6.6"
+  }
+}
