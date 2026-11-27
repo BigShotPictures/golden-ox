@@ -6,7 +6,7 @@
   <img src="./assets/readme/badges.svg" alt="oxlint 1.95+, tsrs 7.1 beta, license ISC">
 </p>
 
-golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.js and Turborepo. One `extends` line gives you an opinionated rule set. It ports most of the Vercel Conformance rules and adds rules for tests, types and repository layout. See [Inspiration](#inspiration) for the projects we learned from.
+golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.js and Turborepo. We aim to give coding agents deterministic guidance instead of tuning prompts, so they get better results on their own. One `extends` line gives you an opinionated rule set. It ports most of the Vercel Conformance rules and adds rules for tests, types and repository layout. See [Inspiration](#inspiration) for the projects we learned from.
 
 - **About 300 rules.** 72 are written in the `golden-ox` plugin. The rest are built-in Oxlint rules that we select and configure. `src/config.test.ts.snapshot` lists all of them.
 - **Two packages only.** The preset needs Oxlint and `tsrs`. No ESLint, no other lint plugins.
