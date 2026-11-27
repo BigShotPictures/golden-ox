@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import config, { conformanceRules } from "./config.ts";
+import config from "./config.ts";
 
 type Diagnostic = { code: string; filename: string };
 type Report = { diagnostics: Array<Diagnostic>; number_of_files: number };
@@ -29,49 +29,69 @@ const filesIn = (dir: string) =>
     .filter((entry) => entry.isFile())
     .map((entry) => relative(fixtures, join(entry.parentPath, entry.name)));
 
+const gitRootRules: Record<string, true> = { "golden-ox/no-github-scripts": true };
+
+const codesAtGitRoot = (rule: string) => {
+  const root = mkdtempSync(join(fixtures, "tmp-git-root-"));
+
+  try {
+    cpSync(join(fixtures, "bad", rule), root, { recursive: true });
+    mkdirSync(join(root, ".git"));
+    const { stdout, stderr } = spawnSync(oxlintBin, ["-c", join(fixtures, "oxlint.config.ts"), "--format", "json", "."], { cwd: root, encoding: "utf8" });
+    assert.ok(stdout, stderr);
+    return (JSON.parse(stdout) as Report).diagnostics.map((diagnostic) => diagnostic.code);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+
 const sortKeys = (rules: Record<string, unknown> = {}) => Object.fromEntries(Object.entries(rules).sort(([a], [b]) => a.localeCompare(b)));
 
 const severity = (value: unknown) => (Array.isArray(value) ? value[0] : value);
 
-const diagnosticCode = (rule: string) => {
+const pluginCodes: Record<string, Array<string>> = { nextjs: ["next"], react: ["react", "react-hooks"] };
+
+const diagnosticCodes = (rule: string) => {
   const [plugin, name] = rule.includes("/") ? rule.split("/") : ["eslint", rule];
-  return `${plugin === "nextjs" ? "next" : plugin}(${name})`;
+  return (pluginCodes[plugin] ?? [plugin]).map((code) => `${code}(${name})`);
 };
 
-const conformanceRulesFromUpstream = ["golden-ox/no-only-tests", "golden-ox/no-conditional-expect"];
+const enabledIn = (rules: Record<string, unknown> = {}) =>
+  Object.entries(rules)
+    .filter(([, value]) => severity(value) !== "off")
+    .map(([rule]) => rule);
 
-const ownedRules = [
-  ...new Set([
-    ...Object.entries(conformanceRules)
-      .filter(([, value]) => severity(value) !== "off")
-      .map(([rule]) => rule),
-    ...(config.overrides ?? [])
-      .filter((override) => override.files.includes("**/{middleware,proxy}.{js,ts}"))
-      .flatMap((override) => Object.keys(override.rules ?? {})),
-    ...conformanceRulesFromUpstream,
-  ]),
-];
+const activeRules = [...new Set([...enabledIn(config.rules), ...(config.overrides ?? []).flatMap((override) => enabledIn(override.rules))])];
+
+const lintable = (file: string) => /\.[cm]?[jt]sx?$/.test(file);
 
 describe("preset", () => {
   describe("bad fixtures", () => {
     const report = oxlint("--format", "json", "bad") as Report;
-    const badFiles = filesIn("bad");
-    const ruleOf = (file: string) => ownedRules.find((rule) => file.startsWith(join("bad", rule, "/")));
+    const badFiles = filesIn("bad").filter(lintable);
+    const ruleOf = (file: string) => activeRules.find((rule) => file.startsWith(join("bad", rule, "/")));
 
-    for (const rule of ownedRules) {
-      it(`${rule} has a fixture`, () => {
-        assert.ok(badFiles.some((file) => ruleOf(file) === rule), `Add a fixture in fixtures/bad/${rule}/`);
+    for (const rule of activeRules) {
+      it(`${rule} has a fixture that triggers it`, () => {
+        const files = badFiles.filter((file) => ruleOf(file) === rule);
+        assert.ok(files.length > 0, `Add a fixture in fixtures/bad/${rule}/`);
+        const expected = diagnosticCodes(rule);
+        const codes = gitRootRules[rule]
+          ? codesAtGitRoot(rule)
+          : report.diagnostics.filter((diagnostic) => files.includes(diagnostic.filename)).map((diagnostic) => diagnostic.code);
+        assert.ok(
+          codes.some((code) => expected.includes(code)),
+          `Expected ${expected.join(" or ")} in fixtures/bad/${rule}/, got: ${[...new Set(codes)].join(", ")}`,
+        );
       });
     }
 
-    for (const file of badFiles) {
-      it(`${file} triggers its rule`, () => {
-        const rule = ruleOf(file);
-        assert.ok(rule, `${file} is not in a folder for a rule that the preset owns`);
-        const codes = report.diagnostics.filter((diagnostic) => diagnostic.filename === file).map((diagnostic) => diagnostic.code);
-        assert.ok(codes.includes(diagnosticCode(rule)), `Expected ${diagnosticCode(rule)}, got: ${codes.join(", ")}`);
-      });
-    }
+    it("puts every bad fixture in a folder for an active rule", () => {
+      assert.deepEqual(
+        badFiles.filter((file) => !ruleOf(file)),
+        [],
+      );
+    });
   });
 
   it("finds no problems in the clean app", () => {

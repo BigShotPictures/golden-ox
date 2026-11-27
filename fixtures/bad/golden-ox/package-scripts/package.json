@@ -1,0 +1,4 @@
+{
+  "name": "bespoke-scripts",
+  "scripts": { "check:bundle": "vite build" }
+}

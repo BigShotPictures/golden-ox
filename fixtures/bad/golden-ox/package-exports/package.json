@@ -1,0 +1,4 @@
+{
+  "name": "wildcard-exports",
+  "exports": { "./*": "./src/*.ts" }
+}

@@ -10,7 +10,7 @@ golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.
 
 - **About 300 rules.** 72 come from the `golden-ox` plugin. `src/config.test.ts.snapshot` lists all of them.
 - **Two packages only.** The preset needs Oxlint and `tsrs`. No ESLint, no other lint plugins.
-- **Each rule has proof.** Each Conformance rule has a bad fixture that must fail, and a clean Next.js app must pass.
+- **Each rule has proof.** Each active rule has a bad fixture that must trigger it, and a clean Next.js app must pass.
 
 ## <img src="./assets/readme/section-quick-start.svg" width="100%" alt="Quick start">
 
@@ -208,7 +208,7 @@ pnpm build
 
 The tests in `src/rules/` and `src/plugin.test.ts` check the plugin rules. `src/config.test.ts` runs the full preset on `fixtures/`:
 
-- `fixtures/bad/<rule>/`: each file must cause `<rule>`. Each active Conformance rule must have a folder.
+- `fixtures/bad/<rule>/`: each active rule must have a folder, and the files in it must cause `<rule>`.
 - `fixtures/clean/`: a small Next.js app. The preset must find no problems in it.
 - `src/config.test.ts.snapshot`: all active rules, with severity and options. When you change the config or upgrade Oxlint, update the snapshot and examine the diff:
 

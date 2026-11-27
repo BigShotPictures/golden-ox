@@ -276,7 +276,7 @@ const baseRules = {
   "unicorn/text-encoding-identifier-case": "error",
 } satisfies NonNullable<OxlintConfig["rules"]>;
 
-export const conformanceRules = {
+const conformanceRules = {
   "no-eval": "error",
   "no-implied-eval": "error",
   "no-new-func": "error",

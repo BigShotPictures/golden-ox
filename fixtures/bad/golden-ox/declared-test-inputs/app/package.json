@@ -1,0 +1,7 @@
+{
+  "name": "fixture-declared-test-inputs",
+  "private": true,
+  "scripts": {
+    "test": "vitest run"
+  }
+}
