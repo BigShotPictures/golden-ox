@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="500" viewBox="0 0 1200 500"
+     role="img" aria-labelledby="title desc">
+  <title id="title">golden-ox</title>
+  <desc id="desc">The golden ox logo, the name golden-ox, the line "Strict Oxlint rules for React, Next.js and Turborepo", and a real golden-ox lint error for two serial await calls.</desc>
+
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#E8B23A" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#E8B23A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="squiggle" width="16" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 10 L8 2 L16 10" fill="none" stroke="#E8B23A" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="500" rx="24" fill="#0F0E0C"/>
+  <circle cx="214" cy="250" r="210" fill="url(#glow)"/>
+
+  <g id="logo">
+    <image x="64" y="100" width="300" height="300" xlink:href="../logo.png" href="../logo.png"/>
+  </g>
+
+  <g id="title-block" font-family="Inter, 'Segoe UI', 'Noto Sans', 'Liberation Sans', sans-serif">
+    <text x="402" y="74" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', ui-monospace, monospace" font-size="18" letter-spacing="2.4" fill="#C9A25A">OXLINT PRESET · REACT · NEXT.JS · TURBOREPO</text>
+    <text x="398" y="150" font-size="84" font-weight="800" letter-spacing="-2" fill="#F4EEDF">golden-ox</text>
+    <rect id="caret-underline" x="404" y="164" width="400" height="12" fill="url(#squiggle)"/>
+    <text x="402" y="218" font-size="27" fill="#CFC6B4">Strict Oxlint rules for React, Next.js and Turborepo.</text>
+  </g>
+
+  <g id="lint-proof" transform="translate(402 240)" font-family="'JetBrains Mono', 'JetBrainsMono Nerd Font', ui-monospace, monospace" font-size="20">
+    <rect width="740" height="232" rx="14" fill="#1A1814" stroke="#2C2821"/>
+    <text x="24" y="40" fill="#8F877A">$ oxlint</text>
+    <text x="24" y="72"><tspan fill="#F2555A" font-weight="700">×</tspan><tspan x="48" fill="#E8B23A">golden-ox(no-serial-async-calls)</tspan></text>
+    <text x="48" y="100" fill="#CFC6B4">This `await` does not use the result of the</text>
+    <text x="48" y="126" fill="#CFC6B4">`await` before it. Use `Promise.all`.</text>
+    <text x="24" y="164" fill="#5F584C">5 │</text>
+    <text x="96" y="164" fill="#F4EEDF">const user = await getUser();</text>
+    <text x="24" y="190" fill="#5F584C">6 │</text>
+    <text x="96" y="190" fill="#F4EEDF">const posts = await getPosts();</text>
+    <text x="96" y="212" fill="#F2555A">^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</text>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="120" viewBox="0 0 1200 120" role="img" aria-labelledby="title desc">
+  <title id="title">Quick start</title>
+  <desc id="desc">golden-ox section 01: Quick start.</desc>
+  <defs>
+    <pattern id="squiggle" width="16" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 10 L8 2 L16 10" fill="none" stroke="#E8B23A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="120" rx="18" fill="#0F0E0C"/>
+  <text x="48" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="22" fill="#C9A25A">01</text>
+  <text x="104" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.5" fill="#F4EEDF">Quick start</text>
+  <rect x="106" y="84" width="96" height="12" fill="url(#squiggle)"/>
+  <text x="1152" y="70" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="20" fill="#8F877A">pnpm · oxlint · tsrs</text>
+</svg>

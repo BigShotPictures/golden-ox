@@ -1,0 +1,8 @@
+Model: openai/gpt-image-2.5-sunburst, 1024x1024, 1:1. Output had native transparency; trimmed and padded to 512x512 as ../logo.png.
+
+Subject: A minimal geometric logo emblem of a golden ox head seen from the front, with two strong curved horns, built from clean flat facets like a precise lint ruler cut; metallic warm gold (#E8B23A to #B8862B) with one thin crisp highlight.
+Composition: centered, symmetrical, the ox head fills about 70% of a square canvas with generous even padding.
+Scene: perfectly flat solid near-black background #0F0E0C, no gradient, no texture, no vignette, no shadow.
+Style: modern flat vector logo mark, sharp edges, app icon quality, no text, no letters, no watermark, no border.
+
+Hero render: chromium --headless=new --default-background-color=00000000 --force-device-scale-factor=2 --window-size=1200,500 --screenshot=hero.png file://.../hero-layout.svg, then magick hero.png -quality 90 ../hero.webp
