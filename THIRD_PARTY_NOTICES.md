@@ -61,7 +61,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Nakazawa Tech Quality plugin — code and type rules
+## anti-slop — code and type rules
+
+Source: [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop).
 
 - `golden-ox/no-array-filter-map`
 - `golden-ox/no-chained-type-assertions`

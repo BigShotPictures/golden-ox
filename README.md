@@ -6,9 +6,9 @@
   <img src="./assets/readme/badges.svg" alt="oxlint 1.95+, tsrs 7.1 beta, license ISC">
 </p>
 
-golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.js and Turborepo. One `extends` line gives you built-in Oxlint rules plus the included `golden-ox` plugin. The plugin ports the Vercel Conformance rules and adds our own rules for tests, types and repository layout.
+golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.js and Turborepo. One `extends` line gives you built-in Oxlint rules plus the included `golden-ox` plugin. The plugin ports most of the Vercel Conformance rules and adds our own rules for tests, types and repository layout.
 
-- **295 active rules.** 72 come from the `golden-ox` plugin. `src/config.test.ts.snapshot` lists all of them.
+- **About 300 rules.** 72 come from the `golden-ox` plugin. `src/config.test.ts.snapshot` lists all of them.
 - **Two packages only.** The preset needs Oxlint and `tsrs`. No ESLint, no other lint plugins.
 - **Each rule has proof.** Each Conformance rule has a bad fixture that must fail, and a clean Next.js app must pass.
 
@@ -224,7 +224,8 @@ We started from the work of these projects. Some rules are ports of their rules.
 | :-- | :-- |
 | [Vercel Conformance](https://vercel.com/docs/conformance/rules) | The Conformance rules for Next.js, React, tests and security. |
 | [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) | The rules and settings for type safety, promise handling and type-only imports. |
-| [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) and [`@nkzw/eslint-plugin`](https://github.com/nkzw-tech/eslint-plugin) | The base rule set, the type quality rules (`no-unknown-returns`, `no-widen-then-assert` and others), `no-instanceof` and `require-use-effect-arguments`. |
+| [`@nkzw/oxlint-config`](https://github.com/nkzw-tech/oxlint-config) and [`@nkzw/eslint-plugin`](https://github.com/nkzw-tech/eslint-plugin) | The base rule set, `no-instanceof` and `require-use-effect-arguments`. |
+| [`anti-slop`](https://github.com/dmmulroy/anti-slop) | The type quality rules: `no-unknown-returns`, `no-widen-then-assert`, `no-reflect-get` and nine others. |
 | [`landmines`](https://github.com/interfere-inc/landmines) | The rules for honest tests, comments, file size and repository layout. |
 | [`eslint-plugin-no-only-tests`](https://github.com/levibuzolic/eslint-plugin-no-only-tests) | `no-only-tests`. |
 
