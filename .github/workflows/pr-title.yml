@@ -1,0 +1,31 @@
+name: PR title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Validate PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the title format and length
+        shell: python
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          import os
+          import re
+          import sys
+
+          title = os.environ['PR_TITLE']
+          types = 'feat|fix|docs|refactor|test|chore|ci|build|perf|style|revert'
+          if len(title) >= 100 or not re.fullmatch(rf'({types}): \S(?:[^\r\n]*\S)?', title):
+              sys.exit(f'Use "type: description" with at most 99 characters total. Types: {types}. Example: feat: add a rule to block comments in tests')
