@@ -1,8 +1,9 @@
-import { realpathSync } from "node:fs";
+import { existsSync, globSync, realpathSync } from "node:fs";
 import {
   basename,
   dirname,
   isAbsolute,
+  matchesGlob,
   relative,
   resolve,
   sep,
@@ -50,6 +51,37 @@ import {
 } from "../lib/test-inputs/turbo-inputs.ts";
 import { packageDirectory } from "../lib/test-owner.ts";
 
+function excludedInput(
+  { path, tree }: Read,
+  globs: readonly string[],
+  root: string,
+) {
+  if (globs.length === 0) {
+    return false;
+  }
+
+  function matches(file: string) {
+    for (
+      let candidate = file;
+      candidate !== ".";
+      candidate = dirname(candidate)
+    ) {
+      if (globs.some((glob) => matchesGlob(candidate, glob))) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  const pattern = display(path);
+  return (
+    matches(path) ||
+    ((tree || /[*?[{]/u.test(pattern)) &&
+      globSync(tree ? `${pattern || "."}/**` : pattern, { cwd: root }).some(matches))
+  );
+}
+
 export const declaredTestInputs = defineRule({
   meta: {
     type: "problem",
@@ -63,12 +95,17 @@ export const declaredTestInputs = defineRule({
         "This test reads {{path}}, outside {{package}}. Package tests read only their own package: move a repository check into a root *.contract.test.ts, import another package's files through its exports, or keep the fixture inside {{package}}.",
       stale:
         "{{path}} now makes {{count}} out-of-package reads; lower its declared-test-inputs allowlist entry to {{count}}, or remove it at 0.",
+      excluded:
+        "This test reads {{path}}, outside {{package}}, but a negated Turbo test input excludes it. Remove or narrow the exclusion so Turbo reruns this test when that file changes.",
       undeclared:
         'This test reads {{path}}, outside {{package}}, but the package\'s test task does not declare it, so the Turbo cache and PR CI skip this test when that file changes and the merge queue is the first run to fail. Add "$TURBO_ROOT$/{{input}}" to tasks.test.inputs after "$TURBO_EXTENDS$" in {{package}}/turbo.json.',
     },
   },
   create(context) {
-    const filename = realpathSync(context.physicalFilename);
+    const filename = existsSync(context.physicalFilename)
+      ? realpathSync(context.physicalFilename)
+      : context.physicalFilename;
+
     const directory = packageDirectory(dirname(filename));
     const root = repositoryRoot(directory);
 
@@ -408,14 +445,19 @@ export const declaredTestInputs = defineRule({
           return;
         }
 
-        const globs = testTaskInputs(directory, root);
+        const { included, excluded } = testTaskInputs(directory, root);
         const dependencies = dependencyDirectories(directory, root);
         const reported = new Set<string>();
 
         for (const read of outside) {
           const key = `${read.node.start}:${read.path}`;
 
-          if (reported.has(key) || excused(read, globs, dependencies, root)) {
+          if (reported.has(key)) {
+            continue;
+          }
+
+          const excludedByTurbo = excludedInput(read, excluded, root);
+          if (excused(read, excludedByTurbo ? [] : included, dependencies, root)) {
             continue;
           }
 
@@ -423,11 +465,11 @@ export const declaredTestInputs = defineRule({
 
           context.report({
             node: read.node,
-            messageId: "undeclared",
+            messageId: excludedByTurbo ? "excluded" : "undeclared",
             data: {
               path: display(read.path),
               package: relative(root, directory),
-              input: suggestion(read, root),
+              ...(excludedByTurbo ? {} : { input: suggestion(read, root) }),
             },
           });
         }

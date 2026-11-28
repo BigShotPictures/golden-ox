@@ -62,6 +62,10 @@ function assertDiagnostic(diagnostics: ReadonlyArray<{ message: string }>, expec
   assert.ok(diagnostic?.message.includes(expected), diagnostic?.message);
 }
 
+test("package-scripts accepts starting a JavaScript entry point with Node", () => {
+  assert.deepEqual(lintPackage({ start: "node server.js" }), []);
+});
+
 test("package-scripts reports bespoke scripts and holds allowlist entries to exact counts", () => {
   assert.deepEqual(lintPackage({ build: "vite build" }), []);
   assertDiagnostic(lintPackage({ "check:bundle": "bun check.ts" }), "defines bespoke scripts: check:bundle");

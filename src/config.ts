@@ -1,3 +1,10 @@
+/*!
+ * @license Apache-2.0
+ * Portions of this file are modified from @cloudflare/oxlint-config.
+ * Copyright (c) 2026 Cloudflare, Inc.
+ * BigShotPictures changed these values: the configuration is inlined, and the ported rules use the golden-ox/ prefix.
+ * Refer to THIRD_PARTY_NOTICES.md for the full license text.
+ */
 import { extname } from "node:path";
 import type { OxlintConfig, OxlintOverride } from "oxlint";
 

@@ -56,17 +56,25 @@ export const noOnlyTests: Rule = {
           context.report({ node, message: `${node.name} not permitted` });
         }
 
-        if (node.parent.type !== "MemberExpression" || !focus.includes(node.name)) return;
+        const member = node.parent;
+        if (member.type !== "MemberExpression" || !focus.includes(node.name)) return;
 
-        const callPath = getCallPath(node.parent);
+        const callPath = getCallPath(member);
         if (!blocks.find((block) => callPath.startsWith(block.endsWith("*") ? block.slice(0, -1) : `${block}.`))) return;
 
-        const rangeStart = node.range?.[0];
-        const rangeEnd = node.range?.[1];
         context.report({
           node,
           message: `${callPath} not permitted`,
-          fix: fix && rangeStart != null && rangeEnd != null ? (fixer) => fixer.removeRange([rangeStart - 1, rangeEnd]) : undefined,
+          fix: fix && !member.computed && member.property === node ? (fixer) => {
+            const source = context.sourceCode;
+            const dot = source.getTokenBefore(node);
+            if (dot?.value !== ".") return null;
+            const receiverEnd = source.getTokenBefore(dot);
+            if (receiverEnd && !source.commentsExistBetween(receiverEnd, node)) {
+              return fixer.removeRange([receiverEnd.range[1], node.range[1]]);
+            }
+            return [fixer.remove(dot), fixer.remove(node)];
+          } : undefined,
         });
       },
     };
