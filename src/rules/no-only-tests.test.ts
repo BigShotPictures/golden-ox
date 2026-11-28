@@ -57,6 +57,18 @@ new RuleTester().run("no-only-tests", plugin.rules["no-only-tests"], {
       output: 'test.describe("suite", fn);',
     },
     {
+      code: "test. only(fn);",
+      options: [{ fix: true }],
+      errors: ["test.only not permitted"],
+      output: "test(fn);",
+    },
+    {
+      code: "test\n  .only(fn);",
+      options: [{ fix: true }],
+      errors: ["test.only not permitted"],
+      output: "test(fn);",
+    },
+    {
       code: "test.only(fn);",
       options: [{ fix: false }],
       errors: ["test.only not permitted"],

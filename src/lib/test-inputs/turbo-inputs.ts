@@ -1,5 +1,5 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { parse } from "jsonc-parser";
 import { z } from "zod";
 
@@ -25,7 +25,12 @@ const manifestSchema = z.object({
 const extendsMarker = "$TURBO_EXTENDS$";
 const rootMarker = "$TURBO_ROOT$/";
 
-const declared = new Map<string, readonly string[]>();
+type TaskInputs = {
+  readonly included: readonly string[];
+  readonly excluded: readonly string[];
+};
+
+const declared = new Map<string, TaskInputs>();
 const closures = new Map<string, readonly string[]>();
 const workspaces = new Map<string, ReadonlyMap<string, string>>();
 
@@ -73,28 +78,8 @@ function taskInputs(path: string, task: string) {
   return turboSchema.parse(readJson(path) ?? {}).tasks?.[task]?.inputs;
 }
 
-function repositoryGlobs(
-  inputs: readonly string[],
-  directory: string,
-  root: string,
-) {
-  return inputs.flatMap((input) => {
-    if (input.startsWith("$TURBO_") && !input.startsWith(rootMarker)) {
-      return [];
-    }
-
-    if (input.startsWith("!")) {
-      return [];
-    }
-
-    return input.startsWith(rootMarker)
-      ? [input.slice(rootMarker.length)]
-      : [relative(root, resolve(directory, input))];
-  });
-}
-
 function layer(
-  inherited: readonly string[],
+  inherited: TaskInputs,
   inputs: readonly string[] | undefined,
   directory: string,
   root: string,
@@ -103,9 +88,25 @@ function layer(
     return inherited;
   }
 
-  const globs = repositoryGlobs(inputs, directory, root);
+  const append = inputs.includes(extendsMarker);
+  const included = append ? [...inherited.included] : [];
+  const excluded = append ? [...inherited.excluded] : [];
 
-  return inputs.includes(extendsMarker) ? [...inherited, ...globs] : globs;
+  for (const input of inputs) {
+    const negated = input.startsWith("!");
+    const pattern = negated ? input.slice(1) : input;
+    const rooted = pattern.startsWith(rootMarker);
+    if (pattern.startsWith("$TURBO_") && !rooted) {
+      continue;
+    }
+
+    const glob = rooted
+      ? pattern.slice(rootMarker.length)
+      : relative(root, resolve(directory, pattern)).split(sep).join("/");
+    (negated ? excluded : included).push(glob);
+  }
+
+  return { included, excluded };
 }
 
 export function testTaskInputs(directory: string, root: string) {
@@ -119,7 +120,7 @@ export function testTaskInputs(directory: string, root: string) {
   const { name } = manifest(directory);
 
   let inputs = layer(
-    [],
+    { included: [], excluded: [] },
     taskInputs(rootConfig, name === undefined ? "test" : `${name}#test`) ??
       taskInputs(rootConfig, "test"),
     root,

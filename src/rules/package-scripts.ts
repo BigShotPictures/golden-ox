@@ -27,7 +27,7 @@ const standardNames = new Set([
 ]);
 
 const sourceRunner =
-  /(?:^|[\s;&|(])(?:bun|node|tsx|ts-node)(?:\s+run)?(?:\s+-{1,2}[\w-]+(?:=\S+)?)*\s+["']?[^\s"';&|]+\.(?:[cm]?[jt]s|tsx)\b/u;
+  /(?:^|[\s;&|(])(?:bun|node|tsx|ts-node)(?:\s+run)?(?:\s+-{1,2}[\w-]+(?:=\S+)?)*\s+["']?[^\s"';&|]+\.(?:[cm]?ts|tsx)\b/u;
 
 const packageScriptsOptions = z.tuple([z.object({ names: z.array(z.string()).optional() })]).or(z.tuple([]));
 

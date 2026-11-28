@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { ruleConfiguration } from "./lint.test-utils.ts";
 
 const binary = fileURLToPath(new URL("../../node_modules/.bin/oxlint", import.meta.url));
@@ -26,7 +26,9 @@ const files = {
       test: {
         inputs: [
           "$TURBO_EXTENDS$",
+          "!$TURBO_ROOT$/shared/**/*.generated.json",
           "$TURBO_ROOT$/iac/declared/**",
+          "!../../iac/declared/generated",
           "$TURBO_ROOT$/workers/*/wrangler.jsonc",
         ],
       },
@@ -34,6 +36,10 @@ const files = {
   },
   "pkgs/lib/package.json": { name: "@fixture/lib" },
   "pkgs/other/package.json": { name: "@fixture/other" },
+  "iac/declared/a.json": {},
+  "iac/declared/generated/a.json": {},
+  "shared/a.json": {},
+  "shared/a.generated.json": {},
   "pkgs/routes/package.json": {
     name: "@fixture/routes",
     scripts: { test: "vitest run" },
@@ -194,6 +200,67 @@ test("checks only test code", () => {
   );
 });
 
+test("reports reads in a new editor buffer before it is saved", { timeout: 5_000 }, async ({ signal }) => {
+  const configPath = ruleConfiguration(root, "declared-test-inputs");
+  const workspaceUri = pathToFileURL(root).href;
+  const uri = pathToFileURL(join(root, "pkgs/app/src/new.test.js")).href;
+  const server = spawn(binary, ["--threads", "1", "--lsp"], { cwd: root, signal });
+  server.on("error", (error) => server.stdout.destroy(error));
+
+  function send(message: Record<string, unknown>) {
+    const body = JSON.stringify({ jsonrpc: "2.0", ...message });
+    server.stdin.write(`Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`);
+  }
+
+  try {
+    send({
+      id: 1,
+      method: "initialize",
+      params: {
+        capabilities: {},
+        workspaceFolders: [{ uri: workspaceUri, name: "fixture" }],
+        initializationOptions: [{ workspaceUri, options: { configPath } }],
+      },
+    });
+
+    let pending = Buffer.alloc(0);
+    for await (const chunk of server.stdout) {
+      pending = Buffer.concat([pending, chunk]);
+      for (let headerEnd = pending.indexOf("\r\n\r\n"); headerEnd !== -1; headerEnd = pending.indexOf("\r\n\r\n")) {
+        const size = /Content-Length: (\d+)/iu.exec(pending.toString("utf8", 0, headerEnd))?.[1];
+        assert.ok(size);
+        const end = headerEnd + 4 + Number(size);
+        if (pending.length < end) break;
+        const { id, method, params } = JSON.parse(pending.toString("utf8", headerEnd + 4, end));
+        pending = pending.subarray(end);
+
+        if (id === 1) {
+          send({ method: "initialized", params: {} });
+          send({
+            method: "textDocument/didOpen",
+            params: {
+              textDocument: {
+                uri,
+                languageId: "javascript",
+                version: 1,
+                text: `${imports}readFileSync(resolve(import.meta.dirname, "../../../iac/other/state.json"));`,
+              },
+            },
+          });
+        } else if (method === "textDocument/publishDiagnostics" && params.uri === uri) {
+          assert.equal(params.diagnostics.length, 1);
+          assert.match(params.diagnostics[0].message, /reads iac\/other\/state\.json, outside pkgs\/app/u);
+          return;
+        }
+      }
+    }
+
+    assert.fail("Oxlint exited before publishing diagnostics");
+  } finally {
+    server.kill();
+  }
+});
+
 const twoReads =
   'readFileSync(resolve(import.meta.dirname, "../../../iac/declared/a.json")); readFileSync(resolve(import.meta.dirname, "../../../iac/other/b.json"));';
 
@@ -211,6 +278,25 @@ test("an allowlisted file with fully declared reads passes", () => {
       { [testFile]: 1 },
     ),
     [],
+  );
+});
+
+test("reports reads that Turbo excludes from inherited and local inputs", () => {
+  assert.deepEqual(
+    lint(
+      [
+        "iac/declared/a.json",
+        "iac/declared/generated/a.json",
+        "shared/a.json",
+        "shared/a.generated.json",
+      ]
+        .map((path) => `readFileSync(resolve(import.meta.dirname, "../../../${path}"));`)
+        .concat('execFileSync("git", ["ls-files", "--", "shared"], { cwd: resolve(import.meta.dirname, "../../..") });')
+        .join("\n"),
+      testFile,
+      { [testFile]: 5 },
+    ),
+    ["iac/declared/generated/a.json", "shared/a.generated.json", "shared"],
   );
 });
 
