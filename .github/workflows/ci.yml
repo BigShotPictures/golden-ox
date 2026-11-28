@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      release-version:
+        type: string
+    outputs:
+      sha256:
+        value: ${{ jobs.verify.outputs.sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify package
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Pack and test both public exports as a consumer
+        id: pack
+        env:
+          RELEASE_VERSION: ${{ inputs.release-version }}
+        run: |
+          archive="$RUNNER_TEMP/package.tgz"
+          pnpm pack --out "$archive"
+          manifest=$(tar -xOzf "$archive" package/package.json)
+          package=$(jq -er .name <<< "$manifest")
+          version=$(jq -er .version <<< "$manifest")
+          [[ "$package" == '@bigshotpictures/golden-ox' ]]
+          jq -e '.repository.url == "git+https://github.com/BigShotPictures/golden-ox.git"' <<< "$manifest"
+          if [[ -n "$RELEASE_VERSION" ]]; then
+            [[ "$version" == "$RELEASE_VERSION" ]]
+          fi
+          cd "$(mktemp -d)"
+          printf '{"private":true}\n' > package.json
+          npm install --ignore-scripts --no-audit --no-fund "$archive"
+          PACKAGE_NAME="$package" node --input-type=module -e 'await import(process.env.PACKAGE_NAME); await import(process.env.PACKAGE_NAME + "/plugin")'
+          digest=$(sha256sum "$archive" | cut -d ' ' -f 1)
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+          printf 'Verified %s@%s from %s. SHA-256: %s\n' "$package" "$version" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          tar -tzf "$archive" >> "$GITHUB_STEP_SUMMARY"
+      - if: inputs.release-version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/package.tgz
+          if-no-files-found: error
