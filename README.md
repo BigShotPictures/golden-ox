@@ -17,12 +17,12 @@ golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.
 Some rules use type information. Install `tsrs` with Oxlint.
 
 ```sh
-pnpm add -D golden-ox oxlint tsrs
+pnpm add -D @bigshotpictures/golden-ox oxlint tsrs
 ```
 
 ```ts
 // oxlint.config.ts
-import goldenOx from "golden-ox";
+import goldenOx from "@bigshotpictures/golden-ox";
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
@@ -39,7 +39,7 @@ export default defineConfig({
 
 Set `env` and `ignorePatterns` in the root config. Oxlint reads them only from there.
 
-To use only the plugin, add `"golden-ox/plugin"` to `jsPlugins`.
+To use only the plugin, add `"@bigshotpictures/golden-ox/plugin"` to `jsPlugins`.
 
 ## <img src="./assets/readme/section-approach.svg" width="100%" alt="Our approach">
 
