@@ -196,6 +196,19 @@ The tests in `src/rules/` and `src/plugin.test.ts` check the plugin rules. `src/
 node --test --test-update-snapshots src/config.test.ts
 ```
 
+## Shipping
+
+Open a PR for every change to `main`. A second reviewer is not required. The `Verify package` check must pass. It installs from the lockfile, runs the tests, builds a tarball, and imports both public exports in a clean consumer project. A merge does not publish a package.
+
+1. Open a release PR with the new `package.json` version and release notes in the PR body. Merge it after CI passes.
+2. In **Actions → Release → Run workflow**, select `main` and enter the exact version. The workflow tests that commit and saves `package.tgz`.
+3. Have the release agent check the run summary, package contents, and release notes. Check the package name, version, commit, and SHA-256 before approval.
+4. Only `@ogrodev` can approve the `npm-release` deployment. Approval publishes the verified tarball to npm. Reject it if the contents or commit are wrong.
+
+**Registry setup:** Set the [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) for `@bigshotpictures/golden-ox` to GitHub Actions: owner `BigShotPictures`, repository `golden-ox`, workflow `release.yml`, environment `npm-release`. Allow `npm publish`. Do not store an npm token in GitHub. If the package does not exist yet, use the verified tarball for the first [staged release](https://docs.npmjs.com/staged-publishing/) with your npm account and 2FA, then set up the trusted publisher.
+
+**Bad release:** Deprecate the bad version on npm. Fix or revert it through a PR and release a new version. An npm version cannot be overwritten.
+
 ## <img src="./assets/readme/section-credits.svg" width="100%" alt="Inspiration" id="inspiration">
 
 We started from the work of these projects. Some rules are ports of their rules. Some rules follow their documentation.
