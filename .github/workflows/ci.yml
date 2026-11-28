@@ -38,10 +38,13 @@ jobs:
         run: |
           archive="$RUNNER_TEMP/package.tgz"
           pnpm pack --out "$archive"
-          package=$(tar -xOzf "$archive" package/package.json | jq -er .name)
-          version=$(tar -xOzf "$archive" package/package.json | jq -er .version)
+          manifest=$(tar -xOzf "$archive" package/package.json)
+          package=$(jq -er .name <<< "$manifest")
+          version=$(jq -er .version <<< "$manifest")
+          [[ "$package" == '@bigshotpictures/golden-ox' ]]
+          jq -e '.repository.url == "git+https://github.com/BigShotPictures/golden-ox.git"' <<< "$manifest"
           if [[ -n "$RELEASE_VERSION" ]]; then
-            [[ "$package" == '@bigshotpictures/golden-ox' && "$version" == "$RELEASE_VERSION" ]]
+            [[ "$version" == "$RELEASE_VERSION" ]]
           fi
           cd "$(mktemp -d)"
           printf '{"private":true}\n' > package.json
