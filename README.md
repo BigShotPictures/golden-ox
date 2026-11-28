@@ -14,7 +14,7 @@ golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.
 
 ## <img src="./assets/readme/section-quick-start.svg" width="100%" alt="Quick start">
 
-Some rules use type information. Install `tsrs` with Oxlint.
+Requires Node.js 24.22.3 or later. Some rules use type information. Install `tsrs` with Oxlint.
 
 ```sh
 pnpm add -D @bigshotpictures/golden-ox oxlint tsrs
