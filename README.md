@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/readme/badges.svg" alt="oxlint 1.95+, tsrs 7.1 beta, license ISC">
+  <img src="./assets/readme/badges.svg" alt="oxlint 1.95+, tsrs 7.1 beta, license MIT">
 </p>
 
 golden-ox is our Oxlint preset for TypeScript repositories that use React, Next.js and Turborepo. We aim to give coding agents deterministic guidance instead of tuning prompts, so they get better results on their own. One `extends` line gives you an opinionated rule set. It ports most of the Vercel Conformance rules and adds rules for tests, types and repository layout. See [Inspiration](#inspiration) for the projects we learned from.
@@ -213,4 +213,4 @@ Thank you to the authors. Refer to [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## License
 
-ISC.
+MIT. Refer to [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="421" height="28" viewBox="0 0 421 28" role="img" aria-labelledby="title desc">
-  <title id="title">oxlint 1.95+, tsrs 7.1 beta, license ISC</title>
-  <desc id="desc">golden-ox needs Oxlint 1.95 or later and tsrs 7.1 beta, and uses the ISC license.</desc>
+  <title id="title">oxlint 1.95+, tsrs 7.1 beta, license MIT</title>
+  <desc id="desc">golden-ox needs Oxlint 1.95 or later and tsrs 7.1 beta, and uses the MIT license.</desc>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13">
     <g id="oxlint">
       <rect width="134" height="28" rx="6" fill="#E8B23A"/>
@@ -18,7 +18,7 @@
       <rect width="126" height="28" rx="6" fill="#E8B23A"/>
       <path d="M6 0 H79 V28 H6 A6 6 0 0 1 0 22 V6 A6 6 0 0 1 6 0 Z" fill="#0F0E0C"/>
       <text x="12" y="18.5" fill="#CFC6B4">license</text>
-      <text x="91" y="18.5" fill="#0F0E0C" font-weight="700">ISC</text>
+      <text x="91" y="18.5" fill="#0F0E0C" font-weight="700">MIT</text>
     </g>
   </g>
 </svg>
