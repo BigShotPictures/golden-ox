@@ -1,7 +1,7 @@
 {
   "name": "@bigshotpictures/golden-ox",
   "version": "1.0.0",
-  "description": "Oxlint port of the Vercel Conformance rules for React, Next.js and Turborepo repositories.",
+  "description": "Opinionated oxlint rules for React, Next.js and Turborepo repositories.",
   "license": "MIT",
   "repository": {
     "type": "git",
